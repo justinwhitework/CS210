@@ -1,0 +1,43 @@
+# Node & Dependency directories
+node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build outputs & Transpiled JavaScript
+dist/
+build/
+out/
+*.tsbuildinfo
+*.exe
+*.zip
+
+# Environment & local credentials
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & IDE configs
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# Temporary and log files
+*.log
+.temp/
+tmp/
+scratch/
+
