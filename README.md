@@ -1,121 +1,28 @@
-# Syllabus Project Template
+# SNHU CS-210: Programming Languages
 
-A starter template and reference implementation for authoring modular, interactive courses within my **Syllabus** ecosystem.
+C++ assignments and projects completed for SNHU's CS-210 Programming Languages course.
 
-## Overview
+## Repository Structure
 
-A Syllabus repository is a **decoupled, content-first package** designed to store curriculum and interactive learning materials:
-
-- **Multiple Courses Supported**: A single repository can host multiple distinct courses. The root `repository.xml` acts as the master catalog index referencing each course path.
-- **Headless by Design**: The repository holds structured course metadata (`.xml`), content documents (`.mdoc` / `.md` markdown), and interactive components (`primitives` and `plugins`). Rendering and exploration are handled by external viewer applications (e.g. Syllabus Explorer / Viewer).
-- **Universal & Auditable**: Course structures and lesson materials can be read, searched, or audited directly in any code editor or Git interface without needing a runtime server.
-- **Strictly Validated**: Manifests at every hierarchy tier (repository, course, and module) are validated against standard XML schemas (`.xsd`).
-- **Secure Sandboxed Primitives**: Interactive UI elements are authored as static HTML snippets or sandboxed Lua scripts that dynamically render HTML nodes without embedded scripts or ad-hoc stylesheets.
-
----
-
-## Directory Structure
-
-Repositories can contain one or more course folders:
-
-```
-├── README.md                   # Repository documentation
-├── repository.xml              # Master repository manifest (repository.xsd)
-├── course/                     # Course directory (e.g. Course 1)
-│   ├── course.xml              # Course manifest (course.xsd)
-│   └── module one/             # Module directory
-│       ├── module.xml          # Module manifest (module.xsd)
-│       └── lesson1.mdoc        # Learning unit content (Markdoc)
-├── advanced-course/            # Additional course directory (Course 2)
-│   ├── course.xml              # Course manifest (course.xsd)
-│   └── ...                     # Modules and units for Course 2
-└── syllabus/                   # Framework standards, schemas, and tooling
-    ├── syllabus.md             # In-depth architectural specification
-    ├── plugins/                # Reusable Lua runtime plugins & utilities
-    │   ├── html.lua            # Declarative HTML node builder for Lua primitives
-    │   └── plugins.md          # Plugins documentation
-    ├── primitives/             # Reusable interactive & visual primitives
-    │   └── primitives.md       # Primitives documentation & sandbox guidelines
-    ├── schema/                 # XML Schema Definitions (XSD)
-    │   ├── common.xsd          # Shared descriptor group (<meta>, <intent>, etc.)
-    │   ├── repository.xsd      # Schema for repository.xml
-    │   ├── course.xsd          # Schema for course.xml
-    │   ├── module.xsd          # Schema for module.xml
-    │   └── schema.md           # Schemas guide and syntax references
-    ├── scripts/                # Repo-native Lua automation scripts
-    │   ├── sample_automation.lua
-    │   └── scripts.md          # Scripts overview
-    └── dev/                    # Developer tooling & TypeScript Lua runner
-        ├── README.md
-        ├── package.json
-        └── src/                # Runner CLI (native Lua with plugin resolution)
-```
+| Module | Directory | Description |
+| --- | --- | --- |
+| Module Two | [`course/module_two/`](course/module_two/source/calculator.cpp) | Console calculator |
+| Module Three | [`course/module_three/`](course/module_three/source/clock.cpp) | 12-hour / 24-hour clock display |
+| Module Five | [`course/module_five/`](course/module_five/) | Temperature converter & investment calculator (`project_two`) |
+| Module Seven | [`course/module_seven/`](course/module_seven/source/main.cpp) | **Corner Grocer Item Tracker** (final portfolio project) |
 
 ---
 
-## Manifest Hierarchy
+## Portfolio Project: Corner Grocer Item Tracker
 
-Each manifest inherits standardized descriptors defined in `syllabus/schema/common.xsd`, including `<meta>`, `<intent>`, `<discoverable>` / `<nondiscoverable>`, and `<visibility>`:
+A C++ console app (`GroceryTracker`) in [`course/module_seven/`](course/module_seven/source/main.cpp) that reads grocery purchase records from a file, writes a `frequency.dat` backup, and provides an interactive menu for exact and fuzzy item lookups, frequency tables, and text-based histograms.
 
-| Manifest                           | Schema           | Description                                                                   |
-| ---------------------------------- | ---------------- | ----------------------------------------------------------------------------- |
-| [`repository.xml`](repository.xml) | `repository.xsd` | Root catalog listing one or more courses and repository-level metadata.       |
-| `course/course.xml`                | `course.xsd`     | Course manifest listing instructional goals, topics, and modules.             |
-| `course/module one/module.xml`     | `module.xsd`     | Module manifest organizing individual lesson units and `.mdoc` content files. |
+### Reflection
 
-### Cataloging Multiple Courses
+The strongest parts of this project are its clean OOP encapsulation (keeping all data, file I/O, menu logic, and search helpers inside `GroceryTracker` with a clear public/private boundary) and its resilient UX. Menu inputs validate type and range (`1-4`) with stream recovery, file handlers fail gracefully on I/O errors, and item lookups trim whitespace before falling back to a **Bitap fuzzy search** for typos and case mismatches. To keep the code readable, maintainable, and adaptable, I used self-documenting method names (`loadInputFile`, `getValidatedMenuChoice`, `printHistogram`), concise comments, `const`-correct read-only methods, and constructor parameters with sensible defaults (`input.txt` and `frequency.dat`) so the class is easy to reuse with different datasets or tests.
 
-In [`repository.xml`](repository.xml), define multiple `<course>` entries under `<courses>` pointing to each course directory:
-
-```xml
-<courses>
-  <course path="course"/>
-  <course path="advanced-course"/>
-  <course path="specializations/intro-to-graphics"/>
-</courses>
-```
-
----
-
-## Interactive Primitives & Plugins
-
-Interactive components embedded inside `.mdoc` documents follow strict sandboxing rules:
-
-- **Formats**: Written as either static HTML fragments (`.html`) or dynamic Lua scripts (`.lua`).
-- **Sandbox Security**:
-  - No `<script>` tags or inline JavaScript event handlers (`onclick`, etc.).
-  - No `<style>` tags or inline CSS attributes (`style="..."`).
-  - Styling is handled through semantic CSS classes (`class="..."`) managed by the host viewer.
-- **Lua Environment**:
-  - Scripts export a `render(params)` function returning structured HTML.
-  - Automatically have access to helper libraries in `syllabus/plugins/` (such as `require("html")`).
-
----
-
-## Getting Started & Customization
-
-1. **Clone or Use as Template**: Clone this repository to scaffold a new Syllabus course package.
-2. **Configure Manifests**:
-   - Update [`repository.xml`](repository.xml) with your repository title, metadata, and all course paths (add a `<course path="..."/>` entry for each course in the repo).
-   - In each course folder, customize `course.xml` with its unique `id`, titles, goals, and included module paths.
-   - Define module units and lessons inside each module's `module.xml`.
-1. **Add Lessons**: Create `.mdoc` files for each lesson unit and reference them in the corresponding `module.xml` under `<units><unit file="..."/></units>`.
-2. **Add More Courses**: Simply create additional course directories (each with its own `course.xml` and modules) and add them to `<courses>` in `repository.xml`.
-3. **Validate Manifests**: You can validate all XML files against their respective XSD schemas using standard XML tooling or PowerShell:
-   ```powershell
-   # Example PowerShell validation
-   $settings = New-Object System.Xml.XmlReaderSettings
-   $settings.ValidationType = [System.Xml.ValidationType]::Schema
-   $schemas = New-Object System.Xml.Schema.XmlSchemaSet
-   $schemas.Add("", (Resolve-Path "syllabus/schema/repository.xsd").Path) | Out-Null
-   $settings.Schemas = $schemas
-   $reader = [System.Xml.XmlReader]::Create((Resolve-Path "repository.xml").Path, $settings)
-   while ($reader.Read()) {}
-   $reader.Close()
-   ```
-
----
+The hardest part was implementing the Bitap (Shift-Or) algorithm in `bitapDistance()`, specifically tracking 64-bit bitmasks, handling safe `unsigned char` casing casts, guarding against strings longer than 63 characters, and tuning error thresholds. I overcame this by building it incrementally (verifying `patternMask` and exact matches (`R[0]`) first before layering in `d`-error approximate matching) and leaning on [Wikipedia: Bitap Algorithm](https://en.wikipedia.org/wiki/Bitap_algorithm), [W3Schools C++ Files](https://www.w3schools.com/cpp/cpp_files.asp), [Microsoft Learn C++ Docs](https://learn.microsoft.com/en-us/cpp/standard-library/basic-istream-class), Stack Overflow, and inline AI tooling (used strictly for syntax checks and edge cases). Going forward, I could enhance the code by storing lowercase keys (or using `std::unordered_map`) for faster case-insensitive exact lookups, precomputing lowercase strings in `bitapDistance()`, adding file-size bounds checks with `std::filesystem` and CLI path arguments for better security and portability, and splitting `GroceryTracker` into `.h`/`.cpp` files like [`module_five/project_two/`](course/module_five/project_two/source/). Overall, this project reinforced transferable skills in `const`-correct class design, `std::map` aggregation, bitwise algorithms, defensive stream/file I/O programming, and incremental development backed by planning artifacts (`plan.md`) and clear citations.
 
 ## License
 
-This project is licensed under the terms defined in the [LICENSE](LICENSE) file.
+Licensed under the terms in the [LICENSE](LICENSE) file.
